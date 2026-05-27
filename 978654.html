@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣遊蕩犬分析 - 詹明泰</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary-color: #2c3e50; --accent-color: #e67e22; }
+        body { font-family: "Microsoft JhengHei", sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        header { text-align: center; padding: 40px 0; background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        h1 { color: var(--primary-color); margin: 0; }
+        .author { color: #666; font-style: italic; }
+        section { background: #fff; padding: 30px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .analysis-box { background: #fff3e0; border-left: 5px solid var(--accent-color); padding: 15px; margin-top: 20px; font-size: 0.95em; }
+        canvas { max-width: 100%; height: 400px !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>臺灣遊蕩犬分析</h1>
+    <p class="author">作者：詹明泰</p>
+</header>
+
+<section id="preface">
+    <h2>前言</h2>
+    <p>
+        本網頁旨在透過數據視覺化，落實「尊重生命、保護動物」的核心理念 [1]。根據 113 年全國遊蕩犬估計數調查，全國共有 141,584 隻遊蕩犬 [2, 3]。了解這些數字不僅是統計工作，更是為了優化資源配置、改善人犬衝突並精準推動絕育政策。本網頁資料來源為農業部「動物保護資訊網」之公開數據，並結合內政部 112 年 12 月的人口統計資料進行深度分析 [3]，期盼讓動保議題從數據走進大眾視野。
+    </p>
+</section>
+
+<section id="map-section">
+    <h2>各縣市遊蕩犬估計數 (數量分佈)</h2>
+    <p>以下展示各縣市遊蕩犬絕對數量之分佈情況：</p>
+    <canvas id="countChart"></canvas>
+    <div class="analysis-box">
+        <strong>關鍵數字分析：</strong>
+        全國遊蕩犬總數達 141,584 隻，其中臺南市以 19,990 隻位居全國之冠，嘉義縣 16,944 隻次之 [2, 4]。數據顯示中南部農業大縣面臨較高的遊蕩犬壓力，而連江縣僅 26 隻為全國最少 [2]。
+    </div>
+</section>
+
+<section id="density-section">
+    <h2>每百人遊蕩犬數 (密集度排行)</h2>
+    <p>依據每百人擁有的遊蕩犬數量由高至低排序：</p>
+    <canvas id="densityChart"></canvas>
+    <div class="analysis-box">
+        <strong>關鍵數字分析：</strong>
+        若考慮人口密度，東部與偏鄉地區的壓力顯現。臺東縣每百人即有 4.04 隻遊蕩犬，為全國最密，其次為嘉義縣的 3.50 隻 [2]。相較之下，臺北市僅為 0.08，顯示城鄉間的動保議題性質存在顯著差異 [2]。
+    </div>
+</section>
+
+<script>
+    // 原始數據
+    const rawData = [
+        {name: "臺東縣", count: 8551, density: 4.04},
+        {name: "嘉義縣", count: 16944, density: 3.50},
+        {name: "花蓮縣", count: 6983, density: 2.20},
+        {name: "南投縣", count: 9644, density: 2.02},
+        {name: "苗栗縣", count: 7403, density: 1.38},
+        {name: "屏東縣", count: 10024, density: 1.26},
+        {name: "臺南市", count: 19990, density: 1.07},
+        {name: "基隆市", count: 3112, density: 0.86},
+        {name: "雲林縣", count: 4934, density: 0.75},
+        {name: "彰化縣", count: 9313, density: 0.75},
+        {name: "澎湖縣", count: 520, density: 0.48},
+        {name: "新竹縣", count: 2396, density: 0.41},
+        {name: "高雄市", count: 10200, density: 0.37},
+        {name: "宜蘭縣", count: 1630, density: 0.36},
+        {name: "桃園市", count: 7893, density: 0.34},
+        {name: "嘉義市", count: 906, density: 0.34},
+        {name: "臺中市", count: 8542, density: 0.30},
+        {name: "新北市", count: 9982, density: 0.25},
+        {name: "連江縣", count: 26, density: 0.19},
+        {name: "金門縣", count: 167, density: 0.12},
+        {name: "新竹市", count: 516, density: 0.11},
+        {name: "臺北市", count: 1908, density: 0.08}
+    ];
+
+    // 色彩函數
+    const getColor = (val, max) => `rgba(230, 126, 34, ${0.3 + (val/max) * 0.7})`;
+
+    // 圖表 1: 估計數量 (使用原始順序)
+    new Chart(document.getElementById('countChart'), {
+        type: 'bar',
+        data: {
+            labels: rawData.map(d => d.name),
+            datasets: [{
+                label: '遊蕩犬估計數',
+                data: rawData.map(d => d.count),
+                backgroundColor: rawData.map(d => getColor(d.count, 20000))
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+
+    // 圖表 2: 密集度 (已依 density 排序)
+    new Chart(document.getElementById('densityChart'), {
+        type: 'bar',
+        data: {
+            labels: rawData.map(d => d.name),
+            datasets: [{
+                label: '每百人遊蕩犬數',
+                data: rawData.map(d => d.density),
+                backgroundColor: rawData.map(d => getColor(d.density, 4.5))
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+</script>
+
+</body>
+</html>
